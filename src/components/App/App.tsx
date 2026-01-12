@@ -1,16 +1,18 @@
+import css from './App.module.css';
+
 import { useState } from 'react';
 import { useDebounce } from 'use-debounce';
-import ReactPaginate from 'react-paginate';
-import css from './App.module.css';
+import { fetchNotes } from '../../services/noteService';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import type { NotesResponse } from '../../services/noteService';
+
 import NoteList from '../NoteList/NoteList';
+import Modal from '../Modal/Modal';
+import SearchBox from '../SearchBox/SearchBox';
 import Loader from '../Loader/Loader';
 import ErrorMessage from '../ErrorMessage/ErrorMessage';
 import SearchEmpty from '../SearchEmpty/SearchEmpty';
-import SearchBox from '../SearchBox/SearchBox';
-import { fetchNotes } from '../../services/noteService';
-import type { NotesResponse } from '../../services/noteService';
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import Modal from '../Modal/Modal';
+import Pagination from '../Pagination/Pagination';
 
 function App() {
   const [page, setPage] = useState(1);
@@ -34,17 +36,11 @@ function App() {
       <div className={css.app}>
         <header className={css.toolbar}>
           <SearchBox value={search} onChange={handleSearchChange} />
-          {isSuccess && data.totalPages > 1 && (
-            <ReactPaginate
-              pageCount={data.totalPages}
-              pageRangeDisplayed={5}
-              marginPagesDisplayed={1}
-              onPageChange={({ selected }) => setPage(selected + 1)}
-              forcePage={page - 1}
-              containerClassName={css.pagination}
-              activeClassName={css.active}
-              nextLabel="→"
-              previousLabel="←"
+          {isSuccess && (
+            <Pagination
+              page={page}
+              totalPages={data.totalPages}
+              onPageChange={setPage}
             />
           )}
           <button className={css.button} onClick={() => setIsModalOpen(true)}>

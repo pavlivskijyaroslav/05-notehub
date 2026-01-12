@@ -1,7 +1,9 @@
 import css from './Modal.module.css';
-import NoteForm from '../NoteForm/NoteForm';
+
 import { createPortal } from 'react-dom';
 import { useEffect } from 'react';
+
+import NoteForm from '../NoteForm/NoteForm';
 
 interface ModalProps {
   onClose: () => void;
