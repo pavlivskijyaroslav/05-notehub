@@ -26,7 +26,7 @@ const fetchNotes = async ({
   page,
   search,
 }: FetchNotesParams): Promise<NotesResponse> => {
-  const { data } = await axios.get(url, {
+  const { data } = await axios.get<NotesResponse>(url, {
     params: { page, search },
     headers: {
       Authorization: `Bearer ${API_KEY}`,
@@ -36,7 +36,7 @@ const fetchNotes = async ({
   return data;
 };
 
-const createNote = async (note: NoteFormValues) => {
+const createNote = async (note: NoteFormValues): Promise<Note> => {
   const { data } = await axios.post(
     url,
     {
@@ -51,12 +51,11 @@ const createNote = async (note: NoteFormValues) => {
       },
     }
   );
-  console.log(data);
   return data;
 };
 
-const deleteNote = async (id: string) => {
-  const { data } = await axios.delete(`${url}/${id}`, {
+const deleteNote = async (id: string): Promise<{ id: string }> => {
+  const { data } = await axios.delete<{ id: string }>(`${url}/${id}`, {
     headers: {
       Authorization: `Bearer ${API_KEY}`,
     },

@@ -7,6 +7,7 @@ import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import type { NotesResponse } from '../../services/noteService';
 
 import NoteList from '../NoteList/NoteList';
+import NoteForm from '../NoteForm/NoteForm';
 import Modal from '../Modal/Modal';
 import SearchBox from '../SearchBox/SearchBox';
 import Loader from '../Loader/Loader';
@@ -19,6 +20,9 @@ function App() {
   const [search, setSearch] = useState('');
   const [debouncedSearch] = useDebounce(search, 300);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const openModal = () => setIsModalOpen(true);
+  const closeModal = () => setIsModalOpen(false);
 
   const { data, error, isSuccess, isLoading, isError } =
     useQuery<NotesResponse>({
@@ -36,14 +40,14 @@ function App() {
       <div className={css.app}>
         <header className={css.toolbar}>
           <SearchBox value={search} onChange={handleSearchChange} />
-          {isSuccess && (
+          {isSuccess && data.totalPages > 1 && (
             <Pagination
               page={page}
               totalPages={data.totalPages}
               onPageChange={setPage}
             />
           )}
-          <button className={css.button} onClick={() => setIsModalOpen(true)}>
+          <button className={css.button} onClick={openModal}>
             Create note +
           </button>
         </header>
@@ -54,7 +58,11 @@ function App() {
           <SearchEmpty />
         )}
         {data && <NoteList notes={data.notes} />}
-        {isModalOpen && <Modal onClose={() => setIsModalOpen(false)} />}
+        {isModalOpen && (
+          <Modal onClose={closeModal}>
+            <NoteForm onCancel={closeModal} />
+          </Modal>
+        )}
       </div>
     </>
   );

@@ -1,15 +1,14 @@
 import css from './Modal.module.css';
 
 import { createPortal } from 'react-dom';
-import { useEffect } from 'react';
-
-import NoteForm from '../NoteForm/NoteForm';
+import { useEffect, type ReactNode } from 'react';
 
 interface ModalProps {
   onClose: () => void;
+  children: ReactNode;
 }
 
-function Modal({ onClose }: ModalProps) {
+function Modal({ onClose, children }: ModalProps) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.code === 'Escape') {
@@ -24,6 +23,12 @@ function Modal({ onClose }: ModalProps) {
       document.body.style.overflow = '';
     };
   }, [onClose]);
+
+  const modalRoot = document.getElementById('modal-root');
+
+  if (!modalRoot) {
+    return null;
+  }
   return createPortal(
     <div
       className={css.backdrop}
@@ -32,10 +37,10 @@ function Modal({ onClose }: ModalProps) {
       onClick={onClose}
     >
       <div className={css.modal} onClick={(e) => e.stopPropagation()}>
-        <NoteForm onCancel={onClose} />
+        {children}
       </div>
     </div>,
-    document.getElementById('modal-root') as HTMLDivElement
+    modalRoot
   );
 }
 export default Modal;
