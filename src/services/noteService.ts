@@ -37,7 +37,7 @@ const fetchNotes = async ({
 };
 
 const createNote = async (note: NoteFormValues): Promise<Note> => {
-  const { data } = await axios.post(
+  const { data } = await axios.post<Note>(
     url,
     {
       title: note.title,
@@ -54,8 +54,8 @@ const createNote = async (note: NoteFormValues): Promise<Note> => {
   return data;
 };
 
-const deleteNote = async (id: string): Promise<{ id: string }> => {
-  const { data } = await axios.delete<{ id: string }>(`${url}/${id}`, {
+const deleteNote = async (id: string): Promise<Note> => {
+  const { data } = await axios.delete<Note>(`${url}/${id}`, {
     headers: {
       Authorization: `Bearer ${API_KEY}`,
     },
